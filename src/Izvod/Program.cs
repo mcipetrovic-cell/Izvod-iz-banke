@@ -32,6 +32,11 @@ internal static class Program
         Application.SetCompatibleTextRenderingDefault(false);
         Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
 
+        // Режим прегледа интерфејса (за снимке екрана у CI): засебна фасцикла, пробни подаци, без поште и штампе.
+        var previewIdx = Array.FindIndex(args, a => a.Equals("--ui-preview", StringComparison.OrdinalIgnoreCase));
+        if (previewIdx >= 0)
+            return UiPreview.Run(args.Length > previewIdx + 1 ? args[previewIdx + 1] : "main");
+
         try
         {
             AppPaths.EnsureCreated();
