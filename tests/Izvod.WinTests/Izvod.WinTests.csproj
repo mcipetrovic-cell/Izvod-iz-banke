@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Интеграциони тестови на правом Windows-у (ред за штампу, WMI, DPAPI, PDF приказ). Покреће их CI на windows-latest. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
+    <UseWindowsForms>true</UseWindowsForms>
+    <IsPackable>false</IsPackable>
+    <DefineConstants>$(DefineConstants);WITH_SQLITE</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\Izvod.Tests\Harness.cs" Link="Harness.cs" />
+    <Compile Include="..\Izvod.Tests\Fakes.cs" Link="Fakes.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Izvod.Windows\Izvod.Windows.csproj" />
+  </ItemGroup>
+</Project>

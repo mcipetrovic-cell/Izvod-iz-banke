@@ -1,0 +1,81 @@
+name: Изградња и тестови
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    env:
+      DOTNET_NOLOGO: "1"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      IZVOD_RESULTS: ${{ github.workspace }}\results
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Провера – у репозиторијуму нема извода ни приступних података
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force $env:IZVOD_RESULTS | Out-Null
+          $bad = git ls-files | Where-Object { $_ -match '\.(pdf|db|izv|bin)$' -or $_ -match 'client_secret' -or $_ -match 'token' }
+          if ($bad) { Write-Error "Поверљиве датотеке у репозиторијуму: $bad"; exit 1 }
+          Write-Host "OK – нема поверљивих датотека."
+
+      - name: Тестови основне логике (+ SQLite)
+        run: dotnet run --project tests/Izvod.Tests -c Release -p:WithSqlite=true -- results/core-tests.md
+
+      - name: Виртуелни штампачи (HP, Canon као подразумевани, генератор PDF-а)
+        if: always()
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force C:\izvodtest | Out-Null
+          Start-Service Spooler
+          $drv = "Microsoft Print To PDF"
+          if (-not (Get-PrinterDriver -Name $drv -ErrorAction SilentlyContinue)) {
+            try { Enable-WindowsOptionalFeature -Online -FeatureName Printing-PrintToPDFServices-Features -All -NoRestart | Out-Null } catch { Write-Host $_ }
+            try { Add-PrinterDriver -Name $drv } catch { Write-Host $_ }
+          }
+          Get-PrinterDriver | Select-Object Name | Format-Table | Out-String | Write-Host
+          foreach ($p in @(@{n='IZVOD-TEST-HP';f='hp-out.pdf'}, @{n='IZVOD-TEST-CANON';f='canon-out.pdf'}, @{n='IZVOD-TEST-GEN';f='gen.pdf'})) {
+            $port = "C:\izvodtest\" + $p.f
+            Add-PrinterPort -Name $port
+            Add-Printer -Name $p.n -DriverName $drv -PortName $port
+          }
+          Get-CimInstance Win32_Printer -Filter "Name='IZVOD-TEST-CANON'" | Invoke-CimMethod -MethodName SetDefaultPrinter | Out-Null
+          Get-CimInstance Win32_Printer | Select-Object Name, DriverName, PortName, Default | Format-Table | Out-String | Write-Host
+
+      - name: Windows интеграциони тестови (ред за штампу, WMI, DPAPI, PDF)
+        if: always()
+        run: dotnet run --project tests/Izvod.WinTests -c Release -- results/windows-tests.md
+
+      - name: Изградња Izvod.exe (једна самостална датотека)
+        if: always()
+        run: dotnet publish src/Izvod/Izvod.csproj -c Release -o publish
+
+      - name: Објава (GitHub Release)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          $files = @()
+          if (Test-Path publish\Izvod.exe) {
+            (Get-FileHash publish\Izvod.exe -Algorithm SHA256).Hash | Out-File -Encoding ascii publish\Izvod.exe.sha256.txt
+            $files += "publish\Izvod.exe", "publish\Izvod.exe.sha256.txt"
+          }
+          if (Get-ChildItem results -ErrorAction SilentlyContinue) {
+            Compress-Archive -Path results\* -DestinationPath rezultati-testova.zip -Force
+            $files += "rezultati-testova.zip"
+          }
+          if ("${{ github.ref_type }}" -eq "tag") { $tag = "${{ github.ref_name }}"; $pre = @() } else { $tag = "ci-${{ github.run_number }}"; $pre = @("--prerelease") }
+          gh release create $tag @files --title "ИЗВОД $tag" --notes "Изградња ${{ github.sha }}" --target ${{ github.sha }} @pre

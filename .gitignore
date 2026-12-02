@@ -1,0 +1,22 @@
+# изградња
+bin/
+obj/
+publish/
+results/
+*.user
+.vs/
+
+# ПОВЕРЉИВО – никада у репозиторијум
+*.pdf
+*.PDF
+*.db
+*.db-wal
+*.db-shm
+*.izv
+*.bin
+client_secret*.json
+*token*.json
+Izvodi/
+Arhiva/
+Kljucevi/
+Logs/
