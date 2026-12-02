@@ -9,8 +9,8 @@ public sealed class HistoryForm : Form
     private readonly TextBox _search = new() { Width = 220, PlaceholderText = "Рачун, број, датотека, напомена…" };
     private readonly ComboBox _bank = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 150 };
     private readonly ComboBox _status = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 190 };
-    private readonly DateTimePicker _from = new() { Format = DateTimePickerFormat.Short, ShowCheckBox = true, Checked = false, Width = 130 };
-    private readonly DateTimePicker _to = new() { Format = DateTimePickerFormat.Short, ShowCheckBox = true, Checked = false, Width = 130 };
+    private readonly DateTimePicker _from = new() { Format = DateTimePickerFormat.Custom, CustomFormat = "dd.MM.yyyy.", ShowCheckBox = true, Checked = false, Width = 140 };
+    private readonly DateTimePicker _to = new() { Format = DateTimePickerFormat.Custom, CustomFormat = "dd.MM.yyyy.", ShowCheckBox = true, Checked = false, Width = 140 };
     private readonly Button _reprint;
     private readonly Button _markPrinted;
     private readonly Label _count = new() { AutoSize = true, ForeColor = Theme.Muted, Margin = new Padding(0, 10, 0, 0) };
@@ -21,7 +21,7 @@ public sealed class HistoryForm : Form
         _host = host;
         Theme.Apply(this);
         Text = "ИЗВОД – историја извода";
-        Size = new Size(1250, 720);
+        Size = Theme.FitToScreen(1250, 720);
         MinimumSize = new Size(900, 500);
 
         _bank.Items.AddRange(new object[] { "Све банке", BankRules.DisplayName(Bank.Nlb), BankRules.DisplayName(Bank.Raiffeisen) });

@@ -69,6 +69,13 @@ internal static class Theme
         f.StartPosition = FormStartPosition.CenterScreen;
     }
 
+    /// <summary>Величина прозора ограничена на радну површину екрана.</summary>
+    public static Size FitToScreen(int w, int h)
+    {
+        var wa = Screen.PrimaryScreen?.WorkingArea ?? new Rectangle(0, 0, 1366, 728);
+        return new Size(Math.Min(w, wa.Width - 20), Math.Min(h, wa.Height - 20));
+    }
+
     public static bool Confirm(IWin32Window owner, string text, string title = "ИЗВОД") =>
         MessageBox.Show(owner, text, title, MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) == DialogResult.Yes;
 

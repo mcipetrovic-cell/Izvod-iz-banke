@@ -14,7 +14,7 @@ public sealed class SettingsForm : Form
     private readonly Label _loginStatus = new() { AutoSize = true };
     private readonly ComboBox _printer = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 360 };
     private readonly Label _driver = new() { AutoSize = true, ForeColor = Theme.Muted };
-    private readonly DateTimePicker _start = new() { Format = DateTimePickerFormat.Long, Width = 260 };
+    private readonly DateTimePicker _start = new() { Format = DateTimePickerFormat.Custom, CustomFormat = "dd.MM.yyyy.", Width = 160 };
     private readonly NumericUpDown _retention = new() { Minimum = 0, Maximum = 240, Width = 80 };
     private readonly NumericUpDown _poll = new() { Minimum = 1, Maximum = 60, Width = 80 };
     private readonly CheckBox _autostart = new() { Text = "Покрени ИЗВОД аутоматски при пријави у Windows (препоручено)", AutoSize = true };
@@ -30,7 +30,7 @@ public sealed class SettingsForm : Form
         MaximizeBox = false;
         MinimizeBox = false;
         AutoScroll = true;
-        Size = new Size(760, 780);
+        Size = Theme.FitToScreen(760, 780);
 
         var body = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, Padding = new Padding(20, 12, 20, 12), AutoScroll = true };
 

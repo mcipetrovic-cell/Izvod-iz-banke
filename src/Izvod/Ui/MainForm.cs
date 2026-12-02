@@ -36,8 +36,8 @@ public sealed class MainForm : Form
         _startHidden = startHidden;
         Theme.Apply(this);
         Text = "ИЗВОД";
-        MinimumSize = new Size(820, 640);
-        Size = new Size(900, 700);
+        MinimumSize = new Size(760, 560);
+        Size = Theme.FitToScreen(900, 700);
 
         // ---- статус
         var status = new TableLayoutPanel
