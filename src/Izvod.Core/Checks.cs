@@ -20,6 +20,24 @@ public static class PdfCheck
         return null;
     }
 
+    /// <summary>
+    /// Груб преглед фонтова у PDF-у (без отварања документа): називи фонтова и да ли су уграђени.
+    /// Служи само као информација – штампа ионако иде као слика, па драјвер штампача не мења слова.
+    /// </summary>
+    public static string FontSummary(byte[] data)
+    {
+        var text = Encoding.Latin1.GetString(data);
+        var names = System.Text.RegularExpressions.Regex.Matches(text, @"/BaseFont\s*/([A-Za-z0-9+\-_,.#]+)")
+            .Select(m => m.Groups[1].Value).Distinct().OrderBy(x => x).ToList();
+        var embedded = System.Text.RegularExpressions.Regex.Matches(text, @"/FontFile[23]?\b").Count;
+        var compressed = text.Contains("/ObjStm", StringComparison.Ordinal);
+        if (names.Count == 0)
+            return compressed ? "Фонтови нису видљиви (компримовани објекти)." : "Нису пронађени фонтови.";
+        var subset = names.Count(n => n.Length > 7 && n[6] == '+');
+        return $"Фонтови ({names.Count}): {string.Join(", ", names.Take(8))}{(names.Count > 8 ? ", …" : "")}. " +
+               $"Уграђених фонт-датотека: {embedded}{(subset > 0 ? $" (подскупова: {subset})" : "")}.";
+    }
+
     public static string Sha256(byte[] data) => Convert.ToHexString(SHA256.HashData(data)).ToLowerInvariant();
 }
 

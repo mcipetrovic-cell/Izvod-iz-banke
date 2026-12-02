@@ -180,6 +180,16 @@ public sealed class HistoryForm : Form
         Reload();
     }
 
+    private static string FontInfo(StatementRecord r)
+    {
+        try
+        {
+            var data = new Izvod.Windows.DpapiArchive(Izvod.Windows.AppPaths.Archive).Load(r.ArchivePath);
+            return data is null ? "" : PdfCheck.FontSummary(data);
+        }
+        catch { return ""; }
+    }
+
     private void ShowDetails()
     {
         var r = Selected();
@@ -197,7 +207,8 @@ public sealed class HistoryForm : Form
             $"Посао штампе: {r.JobName} на „{r.PrinterName}“\n" +
             $"Послато: {r.SubmittedAt?.LocalDateTime:dd.MM.yyyy HH:mm:ss}   Завршено: {r.CompletedAt?.LocalDateTime:dd.MM.yyyy HH:mm:ss}\n" +
             $"Број слања на штампу: {r.PrintCount}\n" +
-            $"Архива: {(r.ArchivePath is null ? "уклоњено (рок чувања)" : "сачувано шифровано")}\n\n" +
+            $"Архива: {(r.ArchivePath is null ? "уклоњено (рок чувања)" : "сачувано шифровано")}\n" +
+            $"{FontInfo(r)}\n\n" +
             $"Напомена: {r.Note}");
     }
 }

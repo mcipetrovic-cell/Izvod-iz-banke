@@ -65,6 +65,14 @@ public class RulesTests
         Assert.NotNull(PdfCheck.Check(null));
     }
 
+    [Test("Преглед фонтова у PDF-у (уграђени/неуграђени)")]
+    public void FontSummary()
+    {
+        var pdf = Encoding.ASCII.GetBytes("%PDF-1.4\n<< /Type /Font /BaseFont /ABCDEF+ArialMT /FontDescriptor 5 0 R >>\n<< /FontFile2 9 0 R >>\n<< /BaseFont /Helvetica >>\n%%EOF");
+        var s = PdfCheck.FontSummary(pdf);
+        Assert.True(s.Contains("ABCDEF+ArialMT") && s.Contains("Helvetica") && s.Contains("Уграђених фонт-датотека: 1"), s);
+    }
+
     private static MailMessage Msg(string from, params string[] authResults)
     {
         var m = new MailMessage();
