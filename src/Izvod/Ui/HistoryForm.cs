@@ -160,7 +160,8 @@ public sealed class HistoryForm : Form
         _reprint.Enabled = false;
         try
         {
-            var (ok, msg) = await _host.Processor.ManualReprintAsync(r.Id);
+            var id = r.Id;
+            var (ok, msg) = await Task.Run(() => _host.Processor.ManualReprintAsync(id));
             if (ok) Theme.Info(this, msg); else Theme.Error(this, msg);
         }
         catch (Exception ex)
@@ -176,7 +177,8 @@ public sealed class HistoryForm : Form
         var r = Selected();
         if (r is null) return;
         if (!Theme.Confirm(this, $"Потврђујете да је {Processor.Describe(r)} одштампан (проверили сте папир)?")) return;
-        await _host.Processor.MarkAsPrintedAsync(r.Id);
+        var id = r.Id;
+        await Task.Run(() => _host.Processor.MarkAsPrintedAsync(id));
         Reload();
     }
 
